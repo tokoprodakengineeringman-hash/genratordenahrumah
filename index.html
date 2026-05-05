@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generator Denah Rumah 2D</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap');
+:root{--blue:#0d2a6e;--blue-mid:#1a3fa0;--blue-header:#1e4db7;--blue-light:#e8eeff;--gold:#d4a017;--gold-light:#fff8e6;--white:#fff;--bg:#f0f3f9;--border:#c0cde6;--text:#1a2340;--muted:#5a6480;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Barlow',sans-serif;background:var(--bg);color:var(--text);}
+header{background:linear-gradient(135deg,#0a1e52 0%,#1a3fa0 60%,#0d2a6e 100%);color:white;border-bottom:4px solid var(--gold);position:relative;overflow:hidden;}
+header::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,0.04);}
+.header-inner{max-width:980px;margin:0 auto;padding:20px 20px 16px;display:flex;align-items:center;gap:16px;position:relative;z-index:1;}
+.header-logo{width:56px;height:56px;background:rgba(255,255,255,0.1);border:2px solid rgba(212,160,23,0.5);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;flex-shrink:0;}
+.header-text h1{font-family:'Barlow Condensed',sans-serif;font-size:1.55rem;font-weight:800;letter-spacing:1.5px;line-height:1.15;}
+.header-text h1 span{color:var(--gold);}
+.header-text p{font-size:0.77rem;opacity:0.65;margin-top:3px;}
+.header-badge{margin-left:auto;background:rgba(212,160,23,0.15);border:1px solid rgba(212,160,23,0.4);border-radius:6px;padding:6px 14px;text-align:center;flex-shrink:0;}
+.header-badge div:first-child{font-size:0.62rem;opacity:0.7;letter-spacing:1px;text-transform:uppercase;}
+.header-badge div:last-child{font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;color:var(--gold);}
+.container{max-width:980px;margin:0 auto;padding:20px 14px 70px;}
+.form-card{background:white;border-radius:12px;box-shadow:0 2px 14px rgba(0,0,0,0.07);margin-bottom:18px;overflow:hidden;border:1px solid #dde6f5;}
+.card-title{background:var(--blue);color:white;font-family:'Barlow Condensed',sans-serif;font-size:0.95rem;font-weight:700;padding:9px 16px;letter-spacing:0.6px;display:flex;align-items:center;gap:7px;}
+.card-title .dot{width:8px;height:8px;background:var(--gold);border-radius:50%;flex-shrink:0;}
+.info-row{display:flex;align-items:center;gap:12px;padding:9px 16px;border-bottom:1px solid #eef2fb;}
+.info-row:last-child{border-bottom:none;}
+.info-row label{font-size:0.82rem;font-weight:600;min-width:130px;color:var(--muted);flex-shrink:0;}
+.info-row input,.info-row select{flex:1;border:1.5px solid var(--border);border-radius:7px;padding:7px 12px;font-size:0.87rem;font-family:'Barlow',sans-serif;color:var(--text);outline:none;transition:border-color 0.2s,box-shadow 0.2s;background:#fafcff;}
+.info-row input:focus,.info-row select:focus{border-color:var(--blue-mid);box-shadow:0 0 0 3px rgba(26,63,160,0.09);}
+table.input-table{width:100%;border-collapse:collapse;}
+table.input-table thead tr{background:var(--blue-header);color:white;}
+table.input-table thead th{padding:8px 14px;text-align:left;font-size:0.82rem;font-weight:600;}
+table.input-table tbody tr{border-bottom:1px solid #eef2fb;}
+table.input-table tbody tr:last-child{border-bottom:none;}
+table.input-table tbody td{padding:7px 14px;font-size:0.83rem;color:var(--text);vertical-align:middle;}
+table.input-table tbody td:first-child{width:55%;font-weight:500;color:#334;}
+table.input-table input,table.input-table select{width:100%;border:1.5px solid var(--border);border-radius:6px;padding:6px 10px;font-size:0.84rem;font-family:'Barlow',sans-serif;outline:none;background:#fafcff;transition:border-color 0.2s;}
+table.input-table input:focus,table.input-table select:focus{border-color:var(--blue-mid);}
+.btn-row{display:flex;gap:12px;justify-content:center;margin:24px 0 10px;flex-wrap:wrap;}
+.btn{font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;letter-spacing:0.6px;padding:12px 30px;border:none;border-radius:8px;cursor:pointer;transition:all 0.18s;display:flex;align-items:center;gap:7px;}
+.btn-primary{background:var(--blue);color:white;box-shadow:0 3px 12px rgba(13,42,110,0.3);}
+.btn-primary:hover{background:var(--blue-mid);transform:translateY(-1px);}
+.btn-export{background:linear-gradient(135deg,#b8860b,#d4a017);color:white;box-shadow:0 3px 12px rgba(180,130,0,0.3);}
+.btn-export:hover{transform:translateY(-1px);}
+.btn-reset{background:#e8edf5;color:#445;}
+.btn-reset:hover{background:#d5dcea;}
+#output-section{display:none;margin-top:8px;}
+.project-info-card{background:white;border-radius:12px;border:1px solid #dde6f5;box-shadow:0 2px 14px rgba(0,0,0,0.07);overflow:hidden;margin-bottom:0;}
+.pic-header{background:linear-gradient(135deg,var(--blue) 0%,var(--blue-mid) 100%);color:white;padding:14px 20px;display:flex;align-items:flex-start;justify-content:space-between;}
+.pic-header .title{font-family:'Barlow Condensed',sans-serif;font-size:1.15rem;font-weight:800;letter-spacing:0.5px;}
+.pic-header .subtitle{font-size:0.77rem;opacity:0.7;margin-top:2px;}
+.pic-header .badge{background:var(--gold);color:#1a0a00;font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;font-weight:700;padding:4px 12px;border-radius:20px;white-space:nowrap;margin-left:12px;}
+.pic-body{padding:16px 20px;}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;margin-bottom:14px;}
+.info-item{border-bottom:1px dashed #dde6f5;padding-bottom:7px;}
+.info-item .lbl{font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;font-weight:600;}
+.info-item .val{font-size:0.9rem;font-weight:600;color:var(--text);margin-top:1px;}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.stat-block{background:var(--blue-light);border-radius:8px;padding:10px 12px;text-align:center;border:1px solid #c8d5f5;}
+.stat-block .s-val{font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;font-weight:800;color:var(--blue);line-height:1;}
+.stat-block .s-lbl{font-size:0.66rem;color:var(--muted);margin-top:3px;}
+.divider{height:1px;background:#eef2fb;margin:14px 0;}
+.section-head{font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;font-weight:700;color:var(--blue);letter-spacing:0.4px;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.section-head::after{content:'';flex:1;height:1px;background:#dde6f5;}
+.rooms-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+.room-chip{display:flex;justify-content:space-between;align-items:center;background:#f8faff;border:1px solid #dde6f5;border-radius:7px;padding:7px 12px;font-size:0.82rem;}
+.room-chip .r-name{color:var(--text);font-weight:500;}
+.room-chip .r-luas{font-family:'Barlow Condensed',sans-serif;font-weight:700;color:var(--blue);font-size:0.9rem;}
+.door-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.door-chip{background:var(--gold-light);border:1px solid #e6d080;border-radius:7px;padding:7px 10px;}
+.door-chip .d-lbl{color:var(--muted);font-size:0.68rem;text-transform:uppercase;letter-spacing:0.3px;}
+.door-chip .d-val{font-weight:700;color:#7a5200;margin-top:2px;}
+.mat-row{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+.mat-chip{background:#f0f8f4;border:1px solid #b8dcc8;border-radius:7px;padding:7px 10px;}
+.mat-chip .m-lbl{color:#3a6050;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.3px;}
+.mat-chip .m-val{font-weight:600;color:#1a4030;margin-top:2px;font-size:0.85rem;}
+.views-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;}
+.view-box{border:1.5px solid #c0cce0;border-radius:8px;overflow:hidden;background:#f9fafc;}
+.view-label{background:#dde6f5;padding:5px 12px;font-size:0.72rem;font-weight:700;color:var(--blue);letter-spacing:0.5px;text-transform:uppercase;border-bottom:1px solid #c0cce0;}
+.view-box canvas{display:block;width:100%;}
+.view-box.full-width{grid-column:1/-1;}
+table.summary-table{width:100%;border-collapse:collapse;font-size:0.82rem;}
+table.summary-table th{background:var(--blue);color:white;padding:7px 12px;text-align:left;font-weight:600;}
+table.summary-table td{padding:6px 12px;border-bottom:1px solid #eef2fb;}
+table.summary-table tbody tr:nth-child(even) td{background:#f4f7ff;}
+table.summary-table .total-row td{background:#0d2a6e;color:white;font-weight:700;}
+@media(max-width:640px){.info-grid{grid-template-columns:1fr;}.stat-row{grid-template-columns:repeat(2,1fr);}.rooms-grid,.mat-row{grid-template-columns:1fr;}.door-row{grid-template-columns:repeat(2,1fr);}.views-grid{grid-template-columns:1fr;}.view-box.full-width{grid-column:1;}}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="header-logo">🏠</div>
+    <div class="header-text">
+      <h1>GENERATOR DENAH <span>RUMAH 2D</span></h1>
+      <p>Teknisi &amp; Engineer MEP Indonesia — Output Gaya AutoCAD</p>
+    </div>
+    <div class="header-badge"><div>Versi</div><div>2.0 PRO</div></div>
+  </div>
+</header>
+<div class="container">
+
+<div class="form-card">
+  <div class="card-title"><div class="dot"></div>INFO PROYEK</div>
+  <div class="info-row"><label>Nama Proyek</label><input type="text" id="namaProyek" placeholder="Cth: Rumah Pak Budi - Jakarta" value="Proyek Rumah Tinggal"></div>
+  <div class="info-row"><label>Pemilik</label><input type="text" id="pemilik" placeholder="Nama pemilik rumah"></div>
+  <div class="info-row"><label>Alamat</label><input type="text" id="alamat" placeholder="Alamat lokasi bangunan"></div>
+  <div class="info-row"><label>Kota / Lokasi</label><input type="text" id="kota" placeholder="Kota"></div>
+  <div class="info-row"><label>Tanggal Rencana</label><input type="date" id="tanggal"></div>
+  <div class="info-row"><label>Arsitek / Perencana</label><input type="text" id="arsitek" placeholder="Nama arsitek"></div>
+  <div class="info-row"><label>Nomor Gambar</label><input type="text" id="nomorGambar" placeholder="Cth: DRH-001" value="DRH-001"></div>
+  <div class="info-row"><label>Catatan</label><input type="text" id="catatan" placeholder="Catatan tambahan (opsional)"></div>
+</div>
+
+<div class="form-card">
+  <div class="card-title"><div class="dot"></div>DIMENSI UTAMA RUMAH</div>
+  <table class="input-table">
+    <thead><tr><th>Item</th><th>Nilai</th><th>Satuan</th></tr></thead>
+    <tbody>
+      <tr><td>Panjang Rumah (Depan ke Belakang)</td><td><input type="number" id="panjang" value="12" min="4" max="50" step="0.5"></td><td>meter</td></tr>
+      <tr><td>Lebar Rumah (Kiri ke Kanan)</td><td><input type="number" id="lebar" value="7" min="3" max="30" step="0.5"></td><td>meter</td></tr>
+      <tr><td>Tinggi Dinding</td><td><input type="number" id="tinggi" value="3" min="2" max="6" step="0.1"></td><td>meter</td></tr>
+      <tr><td>Jumlah Lantai</td><td><select id="lantai"><option value="1">1 Lantai</option><option value="2">2 Lantai</option></select></td><td></td></tr>
+      <tr><td>Jenis Atap</td><td><select id="atap"><option value="pelana">Pelana (Segitiga)</option><option value="limas">Limas (Hip Roof)</option><option value="datar">Datar</option></select></td><td></td></tr>
+      <tr><td>Tinggi Atap</td><td><input type="number" id="tinggiAtap" value="2.5" min="1" max="5" step="0.1"></td><td>meter</td></tr>
+      <tr><td>Ketebalan Dinding</td><td><input type="number" id="tebalDinding" value="0.15" min="0.1" max="0.3" step="0.05"></td><td>meter</td></tr>
+      <tr><td>Jenis Pondasi</td><td><select id="pondasi"><option>Batu Kali</option><option>Cakar Ayam</option><option>Tiang Pancang</option></select></td><td></td></tr>
+      <tr><td>Material Dinding</td><td><select id="material"><option>Bata Merah</option><option>Bata Ringan (Hebel)</option><option>Bata Beton</option></select></td><td></td></tr>
+      <tr><td>Material Lantai</td><td><select id="lantaiMat"><option>Keramik</option><option>Granit</option><option>Marmer</option><option>Vinyl</option></select></td><td></td></tr>
+      <tr><td>Material Atap</td><td><select id="atapMat"><option>Genteng Tanah Liat</option><option>Genteng Metal</option><option>Asbes / Seng</option><option>Dak Beton</option></select></td><td></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="form-card">
+  <div class="card-title"><div class="dot"></div>DIMENSI RUANGAN</div>
+  <table class="input-table">
+    <thead><tr><th>Ruangan</th><th>Lebar (m)</th><th>Panjang (m)</th></tr></thead>
+    <tbody>
+      <tr><td>Teras Depan</td><td><input type="number" id="terasW" value="3" min="0" max="10" step="0.5"></td><td><input type="number" id="terasL" value="1.8" min="0" max="5" step="0.5"></td></tr>
+      <tr><td>Ruang Tamu</td><td><input type="number" id="tamuW" value="3" min="0" max="15" step="0.5"></td><td><input type="number" id="tamuL" value="3.2" min="0" max="15" step="0.5"></td></tr>
+      <tr><td>Ruang Keluarga</td><td><input type="number" id="keluargaW" value="4" min="0" max="15" step="0.5"></td><td><input type="number" id="keluargaL" value="3" min="0" max="15" step="0.5"></td></tr>
+      <tr><td>Dapur</td><td><input type="number" id="dapurW" value="2" min="0" max="10" step="0.5"></td><td><input type="number" id="dapurL" value="2.5" min="0" max="10" step="0.5"></td></tr>
+      <tr><td>Ruang Makan</td><td><input type="number" id="makanW" value="2" min="0" max="10" step="0.5"></td><td><input type="number" id="makanL" value="2.5" min="0" max="10" step="0.5"></td></tr>
+      <tr><td>Kamar Tidur Utama</td><td><input type="number" id="kamUtamaW" value="3" min="0" max="10" step="0.5"></td><td><input type="number" id="kamUtamaL" value="3.5" min="0" max="10" step="0.5"></td></tr>
+      <tr><td>Kamar Tidur 2</td><td><input type="number" id="kam2W" value="3" min="0" max="10" step="0.5"></td><td><input type="number" id="kam2L" value="3.5" min="0" max="10" step="0.5"></td></tr>
+      <tr><td>Kamar Tidur 3</td><td><input type="number" id="kam3W" value="3" min="0" max="10" step="0.5"></td><td><input type="number" id="kam3L" value="5" min="0" max="10" step="0.5"></td></tr>
+      <tr><td>Kamar Mandi / WC</td><td><input type="number" id="wcW" value="1.5" min="0" max="5" step="0.5"></td><td><input type="number" id="wcL" value="1.5" min="0" max="5" step="0.5"></td></tr>
+      <tr><td>Laundry / Cuci</td><td><input type="number" id="laundryW" value="2" min="0" max="5" step="0.5"></td><td><input type="number" id="laundryL" value="1.5" min="0" max="5" step="0.5"></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="form-card">
+  <div class="card-title"><div class="dot"></div>PINTU &amp; JENDELA</div>
+  <table class="input-table">
+    <thead><tr><th>Item</th><th>Lebar (m)</th></tr></thead>
+    <tbody>
+      <tr><td>Pintu Depan (Utama)</td><td><input type="number" id="pintuDepan" value="1.2" min="0.6" max="2.5" step="0.1"></td></tr>
+      <tr><td>Pintu Kamar Tidur</td><td><input type="number" id="pintuKamar" value="0.8" min="0.6" max="1.5" step="0.1"></td></tr>
+      <tr><td>Pintu Kamar Mandi</td><td><input type="number" id="pintuWC" value="0.7" min="0.6" max="1" step="0.1"></td></tr>
+      <tr><td>Pintu Belakang</td><td><input type="number" id="pintuBelakang" value="0.9" min="0.6" max="1.5" step="0.1"></td></tr>
+      <tr><td>Lebar Jendela (Standar)</td><td><input type="number" id="jendela" value="1.0" min="0.5" max="2" step="0.1"></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="btn-row">
+  <button class="btn btn-primary" onclick="generateDenah()">🏗️ GENERATE DENAH</button>
+  <button class="btn btn-export" onclick="exportPDF()" id="btnExport" style="display:none">📄 EXPORT PDF LAPORAN</button>
+  <button class="btn btn-reset" onclick="resetForm()">🔄 RESET</button>
+</div>
+
+<div id="output-section">
+  <div class="project-info-card">
+    <div class="pic-header">
+      <div>
+        <div class="title" id="out-namaProyek">—</div>
+        <div class="subtitle" id="out-alamat">—</div>
+      </div>
+      <div class="badge" id="out-nomor">DRH-001</div>
+    </div>
+    <div class="pic-body">
+      <div class="info-grid">
+        <div class="info-item"><div class="lbl">Pemilik</div><div class="val" id="out-pemilik">—</div></div>
+        <div class="info-item"><div class="lbl">Kota / Lokasi</div><div class="val" id="out-kota">—</div></div>
+        <div class="info-item"><div class="lbl">Arsitek / Perencana</div><div class="val" id="out-arsitek">—</div></div>
+        <div class="info-item"><div class="lbl">Tanggal Rencana</div><div class="val" id="out-tanggal">—</div></div>
+        <div class="info-item"><div class="lbl">Jumlah Lantai</div><div class="val" id="out-lantai">—</div></div>
+        <div class="info-item"><div class="lbl">Jenis Atap</div><div class="val" id="out-atap">—</div></div>
+        <div class="info-item"><div class="lbl">Catatan</div><div class="val" id="out-catatan">—</div></div>
+        <div class="info-item"><div class="lbl">Nomor Gambar</div><div class="val" id="out-nomorGambar2">—</div></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-block"><div class="s-val" id="stat-lebar">—</div><div class="s-lbl">Lebar (m)</div></div>
+        <div class="stat-block"><div class="s-val" id="stat-panjang">—</div><div class="s-lbl">Panjang (m)</div></div>
+        <div class="stat-block"><div class="s-val" id="stat-tinggi">—</div><div class="s-lbl">Tinggi Dinding (m)</div></div>
+        <div class="stat-block"><div class="s-val" id="stat-luas">—</div><div class="s-lbl">Luas Bangunan (m²)</div></div>
+      </div>
+      <div class="divider"></div>
+      <div class="section-head">📐 Dimensi Utama</div>
+      <div class="info-grid">
+        <div class="info-item"><div class="lbl">Panjang × Lebar</div><div class="val" id="out-dimensi">—</div></div>
+        <div class="info-item"><div class="lbl">Ketebalan Dinding</div><div class="val" id="out-tebalDinding">—</div></div>
+        <div class="info-item"><div class="lbl">Tinggi Atap</div><div class="val" id="out-tinggiAtap">—</div></div>
+        <div class="info-item"><div class="lbl">Total Tinggi Bangunan</div><div class="val" id="out-totalTinggi">—</div></div>
+      </div>
+      <div class="divider"></div>
+      <div class="section-head">🧱 Spesifikasi Material</div>
+      <div class="mat-row" id="out-mats"></div>
+      <div class="divider"></div>
+      <div class="section-head">🏠 Luas Ruangan</div>
+      <div class="rooms-grid" id="out-rooms"></div>
+      <div class="divider"></div>
+      <div class="section-head">🚪 Pintu &amp; Jendela</div>
+      <div class="door-row" id="out-doors"></div>
+      <div class="views-grid" style="margin-top:18px;">
+        <div class="view-box full-width"><div class="view-label">TAMPAK ATAS / DENAH LANTAI</div><canvas id="canvasAtas"></canvas></div>
+        <div class="view-box"><div class="view-label">TAMPAK DEPAN</div><canvas id="canvasDepan"></canvas></div>
+        <div class="view-box"><div class="view-label">TAMPAK SAMPING KIRI</div><canvas id="canvasSamping"></canvas></div>
+      </div>
+      <div style="margin-top:16px;">
+        <div class="section-head">📋 Rekapitulasi Ruangan</div>
+        <table class="summary-table" id="summaryTable"></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+const ST=50,SF=45,M=60;
+function val(id){return parseFloat(document.getElementById(id).value)||0;}
+function str(id){return document.getElementById(id).value||'';}
+function setOut(id,v){const e=document.getElementById(id);if(e)e.textContent=v||'—';}
+function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):'';}
+
+function generateDenah(){
+  fillInfo();drawAtas();drawDepan();drawSamping();buildSummary();
+  document.getElementById('output-section').style.display='block';
+  document.getElementById('btnExport').style.display='inline-flex';
+  document.getElementById('output-section').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function fillInfo(){
+  const tgl=str('tanggal')?new Date(str('tanggal')).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}):new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'});
+  setOut('out-namaProyek',str('namaProyek'));
+  setOut('out-alamat',[str('alamat'),str('kota')].filter(Boolean).join(', '));
+  setOut('out-nomor',str('nomorGambar'));
+  setOut('out-pemilik',str('pemilik'));setOut('out-kota',str('kota'));
+  setOut('out-arsitek',str('arsitek'));setOut('out-tanggal',tgl);
+  setOut('out-lantai',val('lantai')+' Lantai');setOut('out-atap',cap(str('atap')));
+  setOut('out-catatan',str('catatan'));setOut('out-nomorGambar2',str('nomorGambar'));
+  setOut('stat-lebar',val('lebar'));setOut('stat-panjang',val('panjang'));
+  setOut('stat-tinggi',val('tinggi'));setOut('stat-luas',(val('lebar')*val('panjang')).toFixed(1));
+  setOut('out-dimensi',`${val('lebar')} m × ${val('panjang')} m`);
+  setOut('out-tebalDinding',`${val('tebalDinding')*100} cm`);
+  setOut('out-tinggiAtap',`${val('tinggiAtap')} m`);
+  setOut('out-totalTinggi',`${(val('tinggi')+val('tinggiAtap')).toFixed(1)} m`);
+  document.getElementById('out-mats').innerHTML=[
+    ['Pondasi',str('pondasi')],['Dinding',str('material')],
+    ['Lantai',str('lantaiMat')],['Atap',str('atapMat')]
+  ].map(([l,v])=>`<div class="mat-chip"><div class="m-lbl">${l}</div><div class="m-val">${v}</div></div>`).join('');
+  document.getElementById('out-rooms').innerHTML=[
+    ['Teras Depan','terasW','terasL'],['Ruang Tamu','tamuW','tamuL'],
+    ['Ruang Keluarga','keluargaW','keluargaL'],['Dapur','dapurW','dapurL'],
+    ['Ruang Makan','makanW','makanL'],['Kamar Tidur Utama','kamUtamaW','kamUtamaL'],
+    ['Kamar Tidur 2','kam2W','kam2L'],['Kamar Tidur 3','kam3W','kam3L'],
+    ['Kamar Mandi / WC','wcW','wcL'],['Laundry','laundryW','laundryL']
+  ].map(([n,w,l])=>`<div class="room-chip"><span class="r-name">${n}</span><span class="r-luas">${(val(w)*val(l)).toFixed(1)} m²</span></div>`).join('');
+  document.getElementById('out-doors').innerHTML=[
+    ['Pintu Depan','pintuDepan'],['Pintu Kamar','pintuKamar'],['Pintu KM/WC','pintuWC'],
+    ['Pintu Belakang','pintuBelakang'],['Jendela (std)','jendela']
+  ].map(([l,id])=>`<div class="door-chip"><div class="d-lbl">${l}</div><div class="d-val">${val(id)} m</div></div>`).join('');
+}
+
+function buildSummary(){
+  const rd=[['Teras Depan',val('terasW'),val('terasL')],['Ruang Tamu',val('tamuW'),val('tamuL')],
+    ['Ruang Keluarga',val('keluargaW'),val('keluargaL')],['Dapur',val('dapurW'),val('dapurL')],
+    ['Ruang Makan',val('makanW'),val('makanL')],['Kamar Tidur Utama',val('kamUtamaW'),val('kamUtamaL')],
+    ['Kamar Tidur 2',val('kam2W'),val('kam2L')],['Kamar Tidur 3',val('kam3W'),val('kam3L')],
+    ['Kamar Mandi/WC',val('wcW'),val('wcL')],['Laundry',val('laundryW'),val('laundryL')]];
+  let html=`<thead><tr><th>#</th><th>Ruangan</th><th>Lebar (m)</th><th>Panjang (m)</th><th>Luas (m²)</th></tr></thead><tbody>`;
+  rd.forEach(([n,w,l],i)=>{html+=`<tr><td>${i+1}</td><td>${n}</td><td>${w}</td><td>${l}</td><td><strong>${(w*l).toFixed(2)}</strong></td></tr>`;});
+  html+=`<tr class="total-row"><td colspan="4">TOTAL LUAS BANGUNAN</td><td>${(val('lebar')*val('panjang')).toFixed(2)} m²</td></tr></tbody>`;
+  document.getElementById('summaryTable').innerHTML=html;
+}
+
+/* DRAWING FUNCTIONS */
+function getRooms(){
+  const W=val('lebar'),L=val('panjang');
+  const tW=Math.min(val('terasW'),W),tL=val('terasL');
+  const tmW=Math.min(val('tamuW'),W),tmL=val('tamuL');
+  const sW=W-tmW,dL=val('dapurL'),mkL=Math.min(val('makanL'),3);
+  const kgL=Math.min(val('keluargaL'),4);
+  const wcW=Math.min(val('wcW'),sW>0?sW:W*0.4),wcRL=Math.max(val('wcL'),val('laundryL'));
+  const k3L=val('kam3L'),k3W=Math.min(val('kam3W'),W);
+  const kuW=Math.min(val('kamUtamaW'),W*0.55);
+  const wcY=tL+tmL+kgL,k3Y=wcY+wcRL,kY=k3Y+k3L,remL=Math.max(L-kY,0.5);
+  const r=[];
+  r.push({name:'TERAS',x:0,y:0,w:tW,l:tL,fill:'#e8f4e8',wall:true,door:'top'});
+  if(W-tW>0.5)r.push({name:'',x:tW,y:0,w:W-tW,l:tL,fill:'#f5f5f5',wall:false});
+  r.push({name:'R. TAMU',x:0,y:tL,w:tmW,l:tmL,fill:'#eef4ff',wall:true,door:'left'});
+  if(sW>0){r.push({name:'DAPUR',x:tmW,y:tL,w:sW,l:dL,fill:'#fff5e0',wall:true});
+    if(mkL>0)r.push({name:'R. MAKAN',x:tmW,y:tL+dL,w:sW,l:mkL,fill:'#f0f8e8',wall:true});}
+  r.push({name:'R. KELUARGA',x:0,y:tL+tmL,w:W,l:kgL,fill:'#eef0ff',wall:true});
+  r.push({name:'WC/KM',x:0,y:wcY,w:wcW,l:wcRL,fill:'#e8f4fa',wall:true,door:'right'});
+  if(W-wcW>0.5)r.push({name:'LAUNDRY',x:wcW,y:wcY,w:W-wcW,l:wcRL,fill:'#fafae8',wall:true});
+  r.push({name:'KAMAR 3',x:0,y:k3Y,w:k3W,l:k3L,fill:'#fde8f5',wall:true,door:'right'});
+  if(remL>0.5){r.push({name:'KM UTAMA',x:0,y:kY,w:kuW,l:remL,fill:'#f5e8ff',wall:true,door:'right'});
+    r.push({name:'KAMAR 2',x:kuW,y:kY,w:W-kuW,l:remL,fill:'#e8f5ff',wall:true,door:'left'});}
+  return r;
+}
+
+function wrapText(ctx,text,x,y,mw,lh){
+  const ws=text.split(' ');let ln='';const ls=[];
+  for(const w of ws){const t=ln+w+' ';if(ctx.measureText(t).width>mw&&ln){ls.push(ln.trim());ln=w+' ';}else ln=t;}
+  ls.push(ln.trim());const sy=y-(ls.length-1)*lh/2;
+  ls.forEach((l,i)=>ctx.fillText(l,x,sy+i*lh));
+}
+function drawGrid(ctx,ox,oy,w,h,S){
+  ctx.strokeStyle='#dde8f5';ctx.lineWidth=0.5;ctx.setLineDash([2,4]);
+  for(let x=0;x<=w;x+=S){ctx.beginPath();ctx.moveTo(ox+x,oy);ctx.lineTo(ox+x,oy+h);ctx.stroke();}
+  for(let y=0;y<=h;y+=S){ctx.beginPath();ctx.moveTo(ox,oy+y);ctx.lineTo(ox+w,oy+y);ctx.stroke();}
+  ctx.setLineDash([]);
+}
+function dimLine(ctx,x1,y1,x2,y2,lbl){
+  ctx.strokeStyle='#1a3a8c';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  const ah=6,aw=3;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1+ah,y1-aw);ctx.moveTo(x1,y1);ctx.lineTo(x1+ah,y1+aw);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-ah,y2-aw);ctx.moveTo(x2,y2);ctx.lineTo(x2-ah,y2+aw);ctx.stroke();
+  ctx.fillStyle='#fff';const tw=ctx.measureText(lbl).width+8;
+  ctx.fillRect((x1+x2)/2-tw/2,y1-8,tw,16);
+  ctx.fillStyle='#1a3a8c';ctx.font='bold 10px Barlow Condensed,sans-serif';ctx.textAlign='center';
+  ctx.fillText(lbl,(x1+x2)/2,y1);
+}
+function titleBlock(ctx,cw,y,title,scale){
+  ctx.fillStyle='#f0f4ff';ctx.fillRect(10,y,cw-20,48);
+  ctx.strokeStyle='#1a3a8c';ctx.lineWidth=1.5;ctx.strokeRect(10,y,cw-20,48);
+  ctx.fillStyle='#1a3a8c';ctx.font='bold 13px Barlow Condensed,sans-serif';
+  ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(title,18,y+8);
+  ctx.font='10px Barlow,sans-serif';ctx.fillStyle='#555';ctx.fillText(scale,18,y+26);
+  ctx.fillText(str('namaProyek'),cw/2,y+8);
+  if(title.includes('ATAS')){const nx=cw-40,ny=y+24;ctx.strokeStyle='#000';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(nx,ny+12);ctx.lineTo(nx,ny-12);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(nx,ny-12);ctx.lineTo(nx-5,ny);ctx.lineTo(nx+5,ny);ctx.closePath();ctx.fillStyle='#000';ctx.fill();
+    ctx.fillStyle='#000';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText('U',nx,ny-14);}
+}
+function drawDoor(ctx,rx,ry,rw,rl,side,S){
+  const dw=Math.min(val('pintuKamar')*S,rw*0.5);ctx.strokeStyle='#000';ctx.lineWidth=1.5;
+  if(side==='right'){ctx.fillStyle='#fff';ctx.fillRect(rx+rw-2,ry+8,4,dw);
+    ctx.beginPath();ctx.moveTo(rx+rw,ry+8);ctx.lineTo(rx+rw,ry+8+dw);ctx.stroke();
+    ctx.beginPath();ctx.arc(rx+rw,ry+8,dw,Math.PI/2,Math.PI);ctx.stroke();}
+  else if(side==='left'){ctx.fillStyle='#fff';ctx.fillRect(rx-2,ry+8,4,dw);
+    ctx.beginPath();ctx.moveTo(rx,ry+8);ctx.lineTo(rx,ry+8+dw);ctx.stroke();
+    ctx.beginPath();ctx.arc(rx,ry+8,dw,0,Math.PI/2);ctx.stroke();}
+  else if(side==='top'){const pw2=Math.min(val('pintuDepan')*S,rw*0.6),dx=rx+(rw-pw2)/2;
+    ctx.fillStyle='#fff';ctx.fillRect(dx,ry-2,pw2,4);
+    ctx.beginPath();ctx.moveTo(dx,ry);ctx.lineTo(dx+pw2,ry);ctx.stroke();
+    ctx.beginPath();ctx.arc(dx,ry,pw2,0,-Math.PI/2,true);ctx.stroke();}
+}
+function drawWin(ctx,x,y,w,h){
+  ctx.fillStyle='#d0e8f8';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#333';ctx.lineWidth=1.5;ctx.strokeRect(x,y,w,h);
+  ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y+h/2);ctx.lineTo(x+w,y+h/2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x+w/2,y);ctx.lineTo(x+w/2,y+h);ctx.stroke();
+  ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-5,y+h);ctx.lineTo(x+w+5,y+h);ctx.stroke();
+}
+function drawFDoor(ctx,x,y,w,h){
+  ctx.fillStyle='#8B6914';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#333';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);
+  ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+w/2,y);ctx.lineTo(x+w/2,y+h);ctx.stroke();
+  ctx.strokeStyle='#5a4000';ctx.lineWidth=1;
+  ctx.strokeRect(x+4,y+4,w/2-8,h/3);ctx.strokeRect(x+4,y+h/3+8,w/2-8,h*0.55);
+  ctx.strokeRect(x+w/2+4,y+4,w/2-8,h/3);ctx.strokeRect(x+w/2+4,y+h/3+8,w/2-8,h*0.55);
+  ctx.fillStyle='#ffd700';
+  ctx.beginPath();ctx.arc(x+w/2-6,y+h*0.5,3,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(x+w/2+6,y+h*0.5,3,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#aaa';ctx.fillRect(x-15,y+h,w+30,8);
+}
+function drawAtap(ctx,wx,wy,ww,ha,type){
+  ctx.fillStyle='#888';ctx.strokeStyle='#333';ctx.lineWidth=2.5;
+  if(type==='pelana'){ctx.beginPath();ctx.moveTo(wx-15,wy);ctx.lineTo(wx+ww/2,wy-ha);ctx.lineTo(wx+ww+15,wy);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.strokeStyle='#666';ctx.lineWidth=0.7;
+    for(let i=1;i<6;i++){const t=i/6;const lx1=(wx-15)+t*(wx+ww/2-(wx-15)),ly1=wy+t*(wy-ha-wy);const lx2=(wx+ww+15)+t*(wx+ww/2-(wx+ww+15)),ly2=wy+t*(wy-ha-wy);ctx.beginPath();ctx.moveTo(lx1,ly1);ctx.lineTo(lx2,ly2);ctx.stroke();}}
+  else if(type==='limas'){ctx.beginPath();ctx.moveTo(wx-15,wy);ctx.lineTo(wx+30,wy-ha*0.85);ctx.lineTo(wx+ww-30,wy-ha*0.85);ctx.lineTo(wx+ww+15,wy);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(wx+30,wy-ha*0.85);ctx.lineTo(wx+ww/2,wy-ha);ctx.lineTo(wx+ww-30,wy-ha*0.85);ctx.stroke();}
+  else{ctx.fillStyle='#aaa';ctx.fillRect(wx-10,wy-15,ww+20,15);ctx.strokeRect(wx-10,wy-15,ww+20,15);}
+}
+
+function drawAtas(){
+  const W=val('lebar'),L=val('panjang'),S=ST;
+  const cw=W*S+M*2,ch=L*S+M*2+60;
+  const cv=document.getElementById('canvasAtas');cv.width=cw;cv.height=ch;
+  const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cw,ch);
+  drawGrid(ctx,M,M,W*S,L*S,S);
+  for(const r of getRooms()){
+    const rx=M+r.x*S,ry=M+r.y*S,rw=r.w*S,rl=r.l*S;
+    ctx.fillStyle=r.fill||'#f0f4ff';ctx.fillRect(rx,ry,rw,rl);
+    ctx.strokeStyle='#000';ctx.lineWidth=r.wall?3:1.5;ctx.strokeRect(rx,ry,rw,rl);
+    ctx.fillStyle='#111';ctx.font=`bold ${Math.max(9,Math.min(12,rw/6))}px Barlow Condensed,sans-serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    wrapText(ctx,r.name,rx+rw/2,ry+rl/2-7,rw-6,12);
+    ctx.font=`${Math.max(8,Math.min(10,rw/7))}px Barlow,sans-serif`;ctx.fillStyle='#444';
+    ctx.fillText(`${(r.w*r.l).toFixed(1)} m²`,rx+rw/2,ry+rl/2+8);
+    if(r.door)drawDoor(ctx,rx,ry,rw,rl,r.door,S);
+  }
+  ctx.strokeStyle='#000';ctx.lineWidth=4;ctx.strokeRect(M,M,W*S,L*S);
+  ctx.font='bold 10px Barlow Condensed,sans-serif';
+  dimLine(ctx,M,M-30,M+W*S,M-30,`${W} m`);
+  ctx.save();ctx.translate(M-35,M+L*S/2);ctx.rotate(-Math.PI/2);
+  dimLine(ctx,-L*S/2,0,L*S/2,0,`${L} m`);ctx.restore();
+  ctx.strokeStyle='#7a9ccc';ctx.lineWidth=0.8;
+  for(let i=0;i<=W;i++){const x=M+i*S;ctx.beginPath();ctx.moveTo(x,M);ctx.lineTo(x,M-8);ctx.stroke();if(i>0&&i<W){ctx.fillStyle='#7a9ccc';ctx.font='8px sans-serif';ctx.textAlign='center';ctx.fillText(i,x,M-14);}}
+  for(let i=0;i<=L;i++){const y=M+i*S;ctx.beginPath();ctx.moveTo(M,y);ctx.lineTo(M-8,y);ctx.stroke();if(i>0&&i<L){ctx.fillStyle='#7a9ccc';ctx.font='8px sans-serif';ctx.textAlign='right';ctx.fillText(i,M-10,y);}}
+  titleBlock(ctx,cw,ch-55,'TAMPAK ATAS / DENAH LANTAI',`Skala 1:${Math.round(1000/S/10)*10}`);
+}
+
+function drawDepan(){
+  const W=val('lebar'),H=val('tinggi'),Ha=val('tinggiAtap'),S=SF;
+  const cw=W*S+M*2,ch=(H+Ha+1)*S+M+40;
+  const cv=document.getElementById('canvasDepan');cv.width=cw;cv.height=ch;
+  const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cw,ch);
+  const bY=M+(H+Ha)*S,wL=M,wR=M+W*S;
+  ctx.strokeStyle='#555';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(wL-20,bY);ctx.lineTo(wR+20,bY);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.strokeRect(wL,bY-H*S,W*S,H*S);
+  ctx.strokeStyle='#ddd';ctx.lineWidth=0.5;
+  for(let row=0;row<H*S;row+=12)for(let col=0;col<W*S;col+=24)ctx.strokeRect(wL+col+(row%24<12?0:12),bY-H*S+row,24,12);
+  const wW=val('jendela')*S,wH=1.2*S,wY=bY-H*S+0.9*S;
+  const nW=Math.min(3,Math.max(1,Math.floor((W-1)/(val('jendela')+0.6))));
+  const wSp=(W*S-nW*wW)/(nW+1);
+  for(let i=0;i<nW;i++)drawWin(ctx,wL+wSp+i*(wW+wSp),wY,wW,wH);
+  const pdW=val('pintuDepan')*S;drawFDoor(ctx,wL+(W*S-pdW)/2,bY-2.1*S,pdW,2.1*S);
+  drawAtap(ctx,wL,bY-H*S,W*S,Ha*S,str('atap'));
+  const tW=val('terasW')*S;ctx.fillStyle='#ccc';ctx.fillRect(wL+(W*S-tW)/2-10,bY,tW+20,0.15*S);
+  ctx.strokeStyle='#888';ctx.lineWidth=1;ctx.strokeRect(wL+(W*S-tW)/2-10,bY,tW+20,0.15*S);
+  ctx.font='bold 10px Barlow Condensed,sans-serif';
+  dimLine(ctx,wL,M+10,wR,M+10,`${W} m`);
+  ctx.save();ctx.translate(wR+30,bY-H*S/2);ctx.rotate(Math.PI/2);dimLine(ctx,-H*S/2,0,H*S/2,0,`${H} m`);ctx.restore();
+  titleBlock(ctx,cw,ch-48,'TAMPAK DEPAN',`Skala 1:${Math.round(1000/S/10)*10}`);
+}
+
+function drawSamping(){
+  const L=val('panjang'),H=val('tinggi'),Ha=val('tinggiAtap'),S=SF;
+  const cw=L*S+M*2,ch=(H+Ha+1)*S+M+40;
+  const cv=document.getElementById('canvasSamping');cv.width=cw;cv.height=ch;
+  const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cw,ch);
+  const bY=M+(H+Ha)*S,wL=M,wR=M+L*S;
+  ctx.strokeStyle='#555';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(wL-20,bY);ctx.lineTo(wR+20,bY);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.strokeRect(wL,bY-H*S,L*S,H*S);
+  const wW=val('jendela')*S,wH=1.2*S;
+  drawWin(ctx,wL+20,bY-H*S+0.9*S,wW,wH);
+  if(L*S>wW*3)drawWin(ctx,wL+20+wW+20,bY-H*S+0.9*S,wW,wH);
+  const bdW=val('pintuBelakang')*S;ctx.fillStyle='#6a4900';ctx.fillRect(wR-bdW-10,bY-2.1*S,bdW,2.1*S);
+  ctx.strokeStyle='#333';ctx.lineWidth=2;ctx.strokeRect(wR-bdW-10,bY-2.1*S,bdW,2.1*S);
+  const at=str('atap');ctx.fillStyle='#888';ctx.strokeStyle='#333';ctx.lineWidth=2.5;
+  if(at==='pelana'){ctx.beginPath();ctx.moveTo(wL-15,bY-H*S);ctx.lineTo(wL-15,bY-H*S-Ha*S);ctx.lineTo(wR+15,bY-H*S-Ha*S);ctx.lineTo(wR+15,bY-H*S);ctx.closePath();ctx.fill();ctx.stroke();}
+  else if(at==='limas'){ctx.beginPath();ctx.moveTo(wL-15,bY-H*S);ctx.lineTo(wL+30,bY-H*S-Ha*S);ctx.lineTo(wR-30,bY-H*S-Ha*S);ctx.lineTo(wR+15,bY-H*S);ctx.closePath();ctx.fill();ctx.stroke();}
+  else{ctx.fillStyle='#aaa';ctx.fillRect(wL-10,bY-H*S-15,L*S+20,15);ctx.strokeRect(wL-10,bY-H*S-15,L*S+20,15);}
+  ctx.font='bold 10px Barlow Condensed,sans-serif';
+  dimLine(ctx,wL,M+10,wR,M+10,`${L} m`);
+  ctx.save();ctx.translate(wR+30,bY-H*S/2);ctx.rotate(Math.PI/2);dimLine(ctx,-H*S/2,0,H*S/2,0,`${H} m`);ctx.restore();
+  titleBlock(ctx,cw,ch-48,'TAMPAK SAMPING KIRI',`Skala 1:${Math.round(1000/S/10)*10}`);
+}
+
+/* ===== EXPORT PDF ===== */
+async function exportPDF(){
+  const{jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a3'});
+  const pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight();
+  const today=new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'});
+  const tglP=str('tanggal')?new Date(str('tanggal')).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}):today;
+  const totalLuas=(val('lebar')*val('panjang')).toFixed(1);
+
+  /* === COVER PAGE === */
+  doc.setFillColor(13,42,110);doc.rect(0,0,pw,ph,'F');
+  doc.setFillColor(212,160,23);doc.rect(0,0,pw,8,'F');
+  doc.setFillColor(26,63,160);doc.rect(0,8,18,ph-16,'F');
+  doc.setFillColor(212,160,23);doc.rect(15,8,3,ph-16,'F');
+  doc.setFillColor(255,255,255);doc.roundedRect(30,32,pw-45,92,4,4,'F');
+  doc.setTextColor(13,42,110);doc.setFontSize(30);doc.setFont('helvetica','bold');
+  doc.text('GAMBAR DENAH',pw/2+8,60,{align:'center'});
+  doc.setFontSize(23);doc.setTextColor(212,160,23);
+  doc.text('RUMAH TINGGAL 2D',pw/2+8,75,{align:'center'});
+  doc.setDrawColor(212,160,23);doc.setLineWidth(0.8);doc.line(48,82,pw-33,82);
+  doc.setTextColor(80,80,80);doc.setFontSize(9.5);doc.setFont('helvetica','normal');
+  doc.text('Dokumen Teknis Perencanaan Bangunan',pw/2+8,90,{align:'center'});
+  doc.text('Output Gaya AutoCAD — Generator Denah Rumah 2D v2.0 PRO',pw/2+8,97,{align:'center'});
+  doc.text('Teknisi & Engineer MEP Indonesia',pw/2+8,104,{align:'center'});
+  doc.setFillColor(13,42,110);doc.rect(30,138,pw-45,28,'F');
+  doc.setTextColor(255,255,255);doc.setFontSize(17);doc.setFont('helvetica','bold');
+  doc.text(str('namaProyek')||'PROYEK RUMAH TINGGAL',pw/2+8,151,{align:'center'});
+  doc.setFontSize(9);doc.setFont('helvetica','normal');
+  const alamatFull=[str('alamat'),str('kota')].filter(Boolean).join(', ');
+  if(alamatFull)doc.text(alamatFull,pw/2+8,161,{align:'center'});
+
+  // Info boxes
+  const bxs=[['PEMILIK',str('pemilik')||'—'],['ARSITEK',str('arsitek')||'—'],['LUAS BANGUNAN',`${totalLuas} m²`],
+    ['JUMLAH LANTAI',val('lantai')+' Lantai'],['JENIS ATAP',cap(str('atap'))],['TANGGAL',tglP]];
+  const bxW=(pw-45-10)/3,bxH=22;
+  bxs.forEach(([l,v],i)=>{const c=i%3,rr=Math.floor(i/3),bx=30+c*(bxW+5),by=176+rr*(bxH+4);
+    doc.setFillColor(255,255,255);doc.roundedRect(bx,by,bxW,bxH,2,2,'F');
+    doc.setDrawColor(200,215,245);doc.setLineWidth(0.3);doc.roundedRect(bx,by,bxW,bxH,2,2,'S');
+    doc.setFillColor(13,42,110);doc.rect(bx,by,bxW,5,'F');
+    doc.setTextColor(255,255,255);doc.setFontSize(6);doc.setFont('helvetica','bold');
+    doc.text(l,bx+bxW/2,by+3.8,{align:'center'});
+    doc.setTextColor(13,42,110);doc.setFontSize(9);doc.setFont('helvetica','bold');
+    doc.text(v,bx+bxW/2,by+15,{align:'center'});});
+
+  // Dimensi bar
+  doc.setFillColor(212,160,23);doc.rect(30,232,pw-45,8,'F');
+  doc.setTextColor(13,42,0);doc.setFontSize(8.5);doc.setFont('helvetica','bold');
+  doc.text(`DIMENSI: ${val('lebar')} m × ${val('panjang')} m  |  Tinggi Dinding: ${val('tinggi')} m  |  Tinggi Atap: ${val('tinggiAtap')} m  |  Total Tinggi: ${(val('tinggi')+val('tinggiAtap')).toFixed(1)} m`,pw/2+8,238,{align:'center'});
+
+  // Material block
+  doc.setFillColor(240,244,255);doc.rect(30,244,pw-45,34,'F');
+  doc.setDrawColor(200,215,245);doc.setLineWidth(0.3);doc.rect(30,244,pw-45,34,'S');
+  doc.setTextColor(13,42,110);doc.setFontSize(8.5);doc.setFont('helvetica','bold');doc.text('SPESIFIKASI MATERIAL & KONSTRUKSI',35,251);
+  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(40,40,40);
+  const mats=[`Pondasi: ${str('pondasi')}`,`Dinding: ${str('material')}`,`Lantai: ${str('lantaiMat')}`,
+    `Atap: ${str('atapMat')}`,`Tebal Dinding: ${val('tebalDinding')*100} cm`,
+    str('catatan')?`Catatan: ${str('catatan')}`:''].filter(Boolean);
+  mats.forEach((m,i)=>{const c=i%2,rr=Math.floor(i/2);doc.text(`• ${m}`,35+c*(pw/2-20),258+rr*6);});
+
+  // No gambar
+  doc.setFillColor(212,160,23);doc.roundedRect(pw-44,282,30,18,2,2,'F');
+  doc.setTextColor(13,42,0);doc.setFontSize(6);doc.setFont('helvetica','bold');
+  doc.text('NO. GAMBAR',pw-29,288,{align:'center'});doc.setFontSize(11);
+  doc.text(str('nomorGambar')||'DRH-001',pw-29,297,{align:'center'});
+  doc.setFillColor(212,160,23);doc.rect(0,ph-8,pw,8,'F');
+  doc.setTextColor(13,42,0);doc.setFontSize(7);doc.setFont('helvetica','normal');
+  doc.text(`Dibuat: ${today}`,22,ph-3);
+  doc.text('Generator Denah Rumah 2D v2.0 PRO — Teknisi & Engineer MEP Indonesia',pw/2,ph-3,{align:'center'});
+  doc.text('Hal 1',pw-5,ph-3,{align:'right'});
+
+  function newPage(title,num){
+    doc.addPage();
+    doc.setFillColor(13,42,110);doc.rect(0,0,pw,14,'F');
+    doc.setFillColor(212,160,23);doc.rect(0,14,pw,2,'F');
+    doc.setFillColor(212,160,23);doc.rect(0,0,14,16,'F');
+    doc.setTextColor(13,42,110);doc.setFontSize(8);doc.setFont('helvetica','bold');doc.text('DRH',7,10,{align:'center'});
+    doc.setTextColor(255,255,255);doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text(title,pw/2,9,{align:'center'});
+    doc.setFontSize(7);doc.setFont('helvetica','normal');doc.setTextColor(200,210,240);
+    doc.text(str('namaProyek'),pw-5,6,{align:'right'});doc.text(str('nomorGambar')||'DRH-001',pw-5,12,{align:'right'});
+    doc.setFillColor(212,160,23);doc.rect(0,ph-8,pw,8,'F');
+    doc.setTextColor(13,42,0);doc.setFontSize(7);doc.setFont('helvetica','normal');
+    doc.text(`Pemilik: ${str('pemilik')||'—'}  |  ${alamatFull||'—'}`,5,ph-3);
+    doc.text(`Hal ${num}`,pw-5,ph-3,{align:'right'});
+  }
+
+  /* PAGE 2: DATA PROYEK */
+  newPage('DATA PROYEK & SPESIFIKASI TEKNIS',2);
+  let y=22;
+  function sectionHead(txt){
+    doc.setFillColor(26,63,160);doc.rect(14,y,pw-28,7,'F');
+    doc.setTextColor(255,255,255);doc.setFontSize(9);doc.setFont('helvetica','bold');doc.text(txt,17,y+5);y+=9;
+  }
+  function dataRow(lbl,v,idx){
+    doc.setFillColor(idx%2===0?245:255,idx%2===0?248:255,255);doc.rect(14,y,pw-28,6.5,'F');
+    doc.setTextColor(90,90,110);doc.setFontSize(8);doc.setFont('helvetica','bold');doc.text(lbl,17,y+4.5);
+    doc.setFont('helvetica','normal');doc.setTextColor(20,20,20);doc.text(v||'—',pw/2-5,y+4.5);y+=6.5;
+  }
+  sectionHead('A. INFORMASI PROYEK');
+  [['Nama Proyek',str('namaProyek')],['Pemilik',str('pemilik')],['Alamat',str('alamat')],['Kota / Lokasi',str('kota')],
+    ['Arsitek / Perencana',str('arsitek')],['Tanggal Rencana',tglP],['Nomor Gambar',str('nomorGambar')],['Catatan',str('catatan')||'—']
+  ].forEach(([l,v],i)=>dataRow(l,v,i));
+  y+=4;sectionHead('B. DIMENSI UTAMA BANGUNAN');
+  [['Panjang Rumah (Depan-Belakang)',`${val('panjang')} meter`],['Lebar Rumah (Kiri-Kanan)',`${val('lebar')} meter`],
+    ['Tinggi Dinding',`${val('tinggi')} meter`],['Jumlah Lantai',val('lantai')+' Lantai'],['Jenis Atap',cap(str('atap'))],
+    ['Tinggi Atap',`${val('tinggiAtap')} meter`],['Ketebalan Dinding',`${val('tebalDinding')*100} cm`],
+    ['Total Tinggi Bangunan',`${(val('tinggi')+val('tinggiAtap')).toFixed(1)} meter`],['Luas Bangunan',`${totalLuas} m²`]
+  ].forEach(([l,v],i)=>dataRow(l,v,i));
+  y+=4;sectionHead('C. SPESIFIKASI MATERIAL');
+  [['Jenis Pondasi',str('pondasi')],['Material Dinding',str('material')],['Material Lantai',str('lantaiMat')],['Material Atap',str('atapMat')]
+  ].forEach(([l,v],i)=>dataRow(l,v,i));
+  y+=4;sectionHead('D. PINTU & JENDELA');
+  [['Pintu Depan (Utama)',`${val('pintuDepan')} m`],['Pintu Kamar Tidur',`${val('pintuKamar')} m`],
+    ['Pintu Kamar Mandi/WC',`${val('pintuWC')} m`],['Pintu Belakang',`${val('pintuBelakang')} m`],['Jendela (Standar)',`${val('jendela')} m`]
+  ].forEach(([l,v],i)=>dataRow(l,v,i));
+
+  /* PAGE 3: DENAH ATAS */
+  newPage('DENAH LANTAI / TAMPAK ATAS',3);
+  const c1=document.getElementById('canvasAtas');
+  const asp1=c1.height/c1.width,iw1=pw-28,ih1=Math.min(iw1*asp1,ph-50);
+  doc.addImage(c1.toDataURL('image/png'),'PNG',14,20,iw1,ih1);
+
+  /* PAGE 4: TAMPAK DEPAN + SAMPING */
+  newPage('TAMPAK DEPAN & TAMPAK SAMPING KIRI',4);
+  const c2=document.getElementById('canvasDepan');
+  const iw2=(pw-32)/2,ih2=Math.min(iw2*(c2.height/c2.width),(ph-50)/2);
+  doc.addImage(c2.toDataURL('image/png'),'PNG',14,20,iw2,ih2);
+  const c3=document.getElementById('canvasSamping');
+  const iw3=(pw-32)/2,ih3=Math.min(iw3*(c3.height/c3.width),(ph-50)/2);
+  doc.addImage(c3.toDataURL('image/png'),'PNG',14+iw2+4,20,iw3,ih3);
+
+  /* PAGE 5: REKAP RUANGAN */
+  newPage('REKAPITULASI LUAS RUANGAN',5);
+  let ry=22;
+  doc.setFillColor(26,63,160);doc.rect(14,ry,pw-28,7,'F');
+  doc.setTextColor(255,255,255);doc.setFontSize(9);doc.setFont('helvetica','bold');doc.text('DAFTAR LUAS RUANGAN',17,ry+5);ry+=9;
+  // Table header
+  doc.setFillColor(200,215,245);doc.rect(14,ry,pw-28,7,'F');
+  doc.setTextColor(13,42,110);doc.setFontSize(8);doc.setFont('helvetica','bold');
+  const cols=[14,28,105,140,175,pw-14];
+  ['No','Nama Ruangan','Lebar (m)','Panjang (m)','Luas (m²)'].forEach((h,i)=>doc.text(h,cols[i]+2,ry+5));ry+=8;
+  const rd=[['Teras Depan',val('terasW'),val('terasL')],['Ruang Tamu',val('tamuW'),val('tamuL')],
+    ['Ruang Keluarga',val('keluargaW'),val('keluargaL')],['Dapur',val('dapurW'),val('dapurL')],
+    ['Ruang Makan',val('makanW'),val('makanL')],['Kamar Tidur Utama',val('kamUtamaW'),val('kamUtamaL')],
+    ['Kamar Tidur 2',val('kam2W'),val('kam2L')],['Kamar Tidur 3',val('kam3W'),val('kam3L')],
+    ['Kamar Mandi / WC',val('wcW'),val('wcL')],['Laundry / Cuci',val('laundryW'),val('laundryL')]];
+  rd.forEach(([n,w,l],i)=>{
+    const lu=w*l;doc.setFillColor(i%2===0?248:255,i%2===0?251:255,255);doc.rect(14,ry,pw-28,7,'F');
+    doc.setTextColor(50,50,50);doc.setFontSize(8);doc.setFont('helvetica','normal');
+    doc.text(`${i+1}`,cols[0]+2,ry+5);doc.text(n,cols[1]+2,ry+5);
+    doc.text(`${w}`,cols[2]+2,ry+5);doc.text(`${l}`,cols[3]+2,ry+5);
+    doc.setFont('helvetica','bold');doc.text(`${lu.toFixed(2)}`,cols[4]+2,ry+5);ry+=7;});
+  doc.setFillColor(13,42,110);doc.rect(14,ry,pw-28,8,'F');
+  doc.setTextColor(255,255,255);doc.setFontSize(9);doc.setFont('helvetica','bold');
+  doc.text('TOTAL LUAS BANGUNAN',cols[1]+2,ry+5.5);doc.text(`${(val('lebar')*val('panjang')).toFixed(2)} m²`,cols[4]+2,ry+5.5);ry+=14;
+  // Stat boxes
+  [['Luas Bangunan',`${totalLuas} m²`,[13,42,110]],['Panjang × Lebar',`${val('panjang')} × ${val('lebar')} m`,[26,100,60]],
+    ['Tinggi Total',`${(val('tinggi')+val('tinggiAtap')).toFixed(1)} m`,[100,60,10]],['Lantai',val('lantai')+' Lantai',[80,20,100]]
+  ].forEach(([l,v,c],i)=>{const sw=(pw-28-15)/4,sx=14+i*(sw+5);
+    doc.setFillColor(...c);doc.roundedRect(sx,ry,sw,18,2,2,'F');
+    doc.setTextColor(255,255,255);doc.setFontSize(6);doc.setFont('helvetica','bold');doc.text(l.toUpperCase(),sx+sw/2,ry+6,{align:'center'});
+    doc.setFontSize(13);doc.text(v,sx+sw/2,ry+14,{align:'center'});});
+
+  doc.save(`Laporan-Denah-${(str('namaProyek')||'Rumah').replace(/\s+/g,'-')}.pdf`);
+}
+
+function resetForm(){document.getElementById('output-section').style.display='none';document.getElementById('btnExport').style.display='none';}
+</script>
+</body>
+</html>
